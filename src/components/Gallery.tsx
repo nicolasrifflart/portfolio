@@ -35,7 +35,7 @@ function Illustration({ numero }: { numero: number }) {
           className="rounded-xl"
         />
 
-        <div className="absolute inset-0 hover:bg-[var(--hover)]/7 p-6 transition-colors duration-200"></div>
+        <div className="absolute inset-0 hover:bg-[var(--hover)]/10 p-6 transition-colors duration-200"></div>
       </button>
 
       <dialog

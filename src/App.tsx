@@ -12,8 +12,8 @@ function App() {
               NICOLAS RIFFLART
             </h1>
 
-            <p className="font-medium text-3xl"> Formes et espaces géométriques dans une lumière naturaliste. <br />
-              Illustrateur basé à Nantes.
+            <p className="font-medium text-2xl"> Formes et espaces géométriques dans une lumière naturaliste <br />
+              Illustrateur basé à Nantes
             </p>
           </div>
 

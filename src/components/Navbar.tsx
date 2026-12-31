@@ -1,6 +1,6 @@
 "use client";
 
-import { Label, ListBox } from "@heroui/react";
+import Filtre from "../components/Filtre.tsx"
 
 export default function Navbar() {
   const scrollToTop = () => {
@@ -29,20 +29,7 @@ export default function Navbar() {
         CV
       </button>
 
-      <ListBox aria-label="Options" className="w-full rounded-xl border border-4 border-black-200" selectionMode="single">
-        <ListBox.Item id="1" textValue="Option1" className="hover:bg-[var(--hover)]/50">
-          <Label>Option1</Label>
-          <ListBox.ItemIndicator />
-        </ListBox.Item>
-        <ListBox.Item id="2" textValue="Option2" className="hover:bg-[var(--hover)]/50">
-          <Label>Option2</Label>
-          <ListBox.ItemIndicator />
-        </ListBox.Item>
-        <ListBox.Item id="3" textValue="Option3" className="hover:bg-[var(--hover)]/50">
-          <Label>Option3</Label>
-          <ListBox.ItemIndicator />
-        </ListBox.Item>
-      </ListBox>
+      <Filtre />
 
     </div>
   );
