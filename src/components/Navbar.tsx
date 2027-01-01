@@ -1,36 +1,32 @@
-"use client";
+import Filtre, { type PropsFiltre } from './Filtre.tsx'
 
-import Filtre from "../components/Filtre.tsx"
-
-export default function Navbar() {
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
+function Logo({ nom, className }: { nom: string; className: string }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <button className="w-30 h-30 flex items-center justify-center group" onClick={scrollToTop}>
-        <img src="logo.svg" alt="Logo" className="h-full w-full group-hover:hidden" />
-        <img src="logoHover.svg" alt="Logo hover" className="h-full w-full hidden group-hover:block" />
-      </button>
+    <span className={`relative block ${className}`}>
+      <img src={`${nom}.svg`} alt="" className="absolute inset-0 h-full w-full object-contain transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0" />
+      <img src={`${nom}Hover.svg`} alt="" className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+    </span>
+  )
+}
 
-      <button className="w-12 h-12 flex items-center justify-center mb-3 group cursor-pointer"
-        onClick={() => window.open("https://www.instagram.com/nicolas.rifflart/", "_blank", "noopener,noreferrer")}>
-        <img src="instagram.svg" alt="Instagram" className="h-full w-full object-contain group-hover:hidden" />
-        <img src="instagramHover.svg" alt="Instagram hover" className="h-full w-full object-contain hidden group-hover:block" />
-      </button>
+function remonter() {
+  const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' })
+}
 
-      <button
-        className="text-3xl hover:text-[var(--hover)] transition-colors duration-200 mb-3 cursor-pointer"
-        onClick={() => window.open("https://nicolasrifflartcv.tiiny.site", "_blank", "noopener,noreferrer")}>
+export default function Navbar(props: PropsFiltre) {
+  return (
+    <nav aria-label="Navigation principale" className="flex items-center justify-center gap-5 lg:flex-col lg:gap-3">
+      <button type="button" aria-label="Revenir en haut" onClick={remonter} className="group cursor-pointer rounded-full">
+        <Logo nom="logo" className="h-16 w-16 lg:h-30 lg:w-30" />
+      </button>
+      <a href="https://www.instagram.com/nicolas.rifflart/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="group rounded-lg">
+        <Logo nom="instagram" className="h-10 w-10 lg:h-12 lg:w-12" />
+      </a>
+      <a href="https://nicolasrifflartcv.tiiny.site" target="_blank" rel="noopener noreferrer" className="rounded-lg text-2xl transition-colors duration-200 hover:text-[var(--hover)] lg:text-3xl">
         CV
-      </button>
-
-      <Filtre />
-
-    </div>
-  );
+      </a>
+      <Filtre {...props} />
+    </nav>
+  )
 }

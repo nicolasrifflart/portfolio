@@ -1,92 +1,75 @@
-"use client"
-
 import { useRef, useState } from 'react'
-
-type Bloc =
-  | { type: 'colonnes'; gauche: number[]; droite: number[] }
-  | { type: 'pleine'; image: number[] }
-
-const blocs: Bloc[] = [
-  { type: 'colonnes', gauche: [1, 3, 10], droite: [2, 4, 6, 7] },
-  { type: 'pleine', image: [5] },
-  { type: 'pleine', image: [8, 9] },
-]
-
-const titres: Record<number, string> = {
-  1: 'Titre 1', 2: 'Titre 2', 3: 'Titre 3', 4: 'Titre 4', 5: 'Titre 5',
-  6: 'Titre 6', 7: 'Titre 7', 8: 'Titre 8', 9: 'Retour en ville, 2026', 10: 'Titre 10',
-}
+import { X } from 'lucide-react'
+import Visionneuse from './Visionneuse.tsx'
+import { blocs, oeuvres, type Categorie } from '../data.ts'
 
 function Illustration({ numero }: { numero: number }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [ouvert, setOuvert] = useState(false)
+  const [charger, setCharger] = useState(false)
+  const { titre, largeur, hauteur } = oeuvres[numero]
+  const src = `dessins/${numero}.svg`
 
   function ouvrir() {
-    setOuvert(true)
+    setCharger(true)
     dialog.current?.showModal()
   }
 
   return (
     <>
-      <button type="button" onClick={ouvrir} className="block w-full h-full cursor-zoom-in">
-        <img
-          src={`dessins/${numero}.svg`}
-          alt={titres[numero]}
-          className="rounded-xl"
-        />
-
-        <div className="absolute inset-0 hover:bg-[var(--hover)]/10 p-6 transition-colors duration-200"></div>
+      <button type="button" onClick={ouvrir} aria-label={`Agrandir : ${titre}`} className="relative block w-full cursor-zoom-in rounded-lg transition-shadow duration-200 hover:shadow-xl">
+        <img src={src} alt={titre} width={largeur} height={hauteur} loading="lazy" className="h-auto w-full rounded-xl" />
+        <span className="absolute inset-0 transition-colors duration-200 hover:bg-[var(--hover)]/10" />
       </button>
 
       <dialog
         ref={dialog}
+        aria-label={titre}
         onClick={() => dialog.current?.close()}
-        onClose={() => setOuvert(false)}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out bg-transparent p-4 backdrop:bg-black/80 open:flex"
+        onClose={() => setCharger(false)}
+        className="visionneuse fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out p-4 open:flex"
       >
-        {ouvert && (
-          <figure
-            onClick={(e) => e.stopPropagation()}
-            className="m-auto flex cursor-default flex-col items-center gap-4"
-          >
-            <img
-              src={`dessins/${numero}.svg`}
-              alt={titres[numero]}
-              className="max-h-[80dvh] max-w-[90vw]"
-            />
-            <figcaption className="text-center text-2xl text-white">
-              {titres[numero]}
-            </figcaption>
-          </figure>
-        )}
+        <button type="button" aria-label="Fermer" className="absolute top-4 right-4 z-10 cursor-pointer rounded-full bg-black/60 p-2 text-white">
+          <X />
+        </button>
+        {charger && <Visionneuse src={src} titre={titre} />}
       </dialog>
     </>
   )
 }
 
-export default function Gallery() {
+function Colonnes({ colonnes }: { colonnes: number[][] }) {
   return (
-    <section className="mx-auto flex w-fit flex-col gap-5 px-20 py-20">
-      {blocs.map((bloc, index) =>
-        bloc.type === 'pleine' ? (
-          bloc.image.map((numero) => (
-            <div className="group relative rounded-lg hover:shadow-xl transition-shadow duration-200">
-              <Illustration key={numero} numero={numero} />
-            </div>
-          ))
-        ) : (
-          <div key={index} className="grid grid-cols-2 gap-5">
-            {[bloc.gauche, bloc.droite].map((colonne, i) => (
-              <div key={i} className="flex flex-col gap-5">
-                {colonne.map((numero) => (
-                  <div className="group relative rounded-lg hover:shadow-xl transition-shadow duration-200">
-                    <Illustration key={numero} numero={numero} />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        ),
+    <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
+      {colonnes.map((colonne, i) => (
+        <div key={i} className="flex flex-col gap-5">
+          {colonne.map((numero) => <Illustration key={numero} numero={numero} />)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default function Gallery({ filtre }: { filtre: Categorie }) {
+  // Vue filtrée : on répartit les images restantes sur deux colonnes équilibrées
+  const filtrees = Object.keys(oeuvres).map(Number).filter((n) => oeuvres[n].categorie === filtre)
+
+  return (
+    <section key={filtre} className="apparition mx-auto flex w-full max-w-[1560px] flex-col gap-5 px-4 py-10 sm:px-8 xl:px-20">
+      {filtre == 'vivace' ? (
+        <h3 className="sm:text-2xl xl:text-2xl text-center">Livre vivace</h3>
+      ) : filtre == 'illustrations' ? (
+        <h3 className="sm:text-4xl text-center">Illustrations</h3>
+      ) : null}
+      {filtre === 'tout' ? (
+        blocs.map((bloc, i) =>
+          bloc.type === 'colonnes' ? (
+            <Colonnes key={i} colonnes={[bloc.gauche, bloc.droite]} />
+          ) : (
+            bloc.images.map((numero) => <Illustration key={numero} numero={numero} />)
+          ),
+        )
+      ) : (
+        <Colonnes colonnes={[0, 1].map((reste) => filtrees.filter((_, i) => i % 2 === reste))} />
       )}
     </section>
   )
