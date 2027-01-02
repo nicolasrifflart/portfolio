@@ -16,7 +16,7 @@ export default function Filtre({ filtre, onChange }: PropsFiltre) {
 
   return (
     <Popover isOpen={ouvert} onOpenChange={setOuvert}>
-      <Button aria-label="Filtrer les projets" className="bg-[var(--text)]">
+      <Button aria-label="Filtrer les projets" className="bg-[var(--text)] lg:mt-6">
         {ouvert ? 'Projets' : <Search />}
       </Button>
       <Popover.Content className="w-64">

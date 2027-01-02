@@ -23,7 +23,7 @@ export default function BarreDefilement() {
   }, [])
 
   return (
-    <div aria-hidden="true" className="fixed inset-y-0 left-0 z-10 hidden w-5 bg-[var(--text)]/10 sm:block">
+    <div aria-hidden="true" className="fixed inset-y-0 left-0 z-10 hidden w-2 bg-[var(--text)]/30 sm:block">
       <div ref={barre} className="h-full w-full rounded-b-xl origin-top bg-[var(--text)]/30" style={{ transform: 'scaleY(0)' }} />
     </div>
   )
